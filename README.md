@@ -1,96 +1,254 @@
-# NxMonorepo
+# MPM - Medical Personal Manager
 
 <a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+Monorepo para gerenciamento de informações médicas pessoais, construído com Nx, React, Express e PostgreSQL.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## Pré-requisitos
 
-## Run tasks
+- Node.js (versão 18 ou superior)
+- pnpm (gerenciador de pacotes)
+- Docker e Docker Compose (para banco de dados de desenvolvimento)
 
-To run tasks with Nx use:
-
-```sh
-npx nx <target> <project-name>
-```
-
-For example:
+### Instalando o pnpm
 
 ```sh
-npx nx build myproject
+npm install -g pnpm
+# ou usando corepack (recomendado)
+corepack enable
+corepack prepare pnpm@latest --activate
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+## Estrutura do Projeto
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
+```
+mpm/
+├── apps/
+│   ├── frontend/          # Aplicação React com Vite e TypeScript
+│   └── backend/           # API Express com Node.js e TypeScript
+├── libs/
+│   └── shared-types/      # Tipos compartilhados entre frontend e backend
+└── docker-compose.yml     # Configuração do PostgreSQL para desenvolvimento
 ```
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+## Configuração Inicial
 
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
-
-# Generate a library
-npx nx g @nx/react:lib some-lib
-```
-
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
-
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
+### 1. Instalar dependências
 
 ```sh
-npx nx connect
+pnpm install
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+### 2. Configurar variáveis de ambiente
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
+Copie o arquivo de exemplo e configure as variáveis:
 
 ```sh
-npx nx g ci-workflow
+cp env.example .env
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Edite o arquivo `.env` conforme necessário. As configurações padrão são:
 
-## Install Nx Console
+```env
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_USER=mpm_user
+POSTGRES_PASSWORD=mpm_password
+POSTGRES_DB=mpm_db
+DATABASE_URL=postgresql://mpm_user:mpm_password@localhost:5432/mpm_db
+HOST=localhost
+PORT=3000
+NODE_ENV=development
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+**Importante**: Certifique-se de que a variável `DATABASE_URL` está configurada corretamente, pois o Prisma a utiliza para conexão.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 3. Iniciar o banco de dados PostgreSQL
 
-## Useful links
+```sh
+docker-compose up -d
+```
 
-Learn more:
+Isso iniciará um container PostgreSQL com um volume persistente. O banco de dados estará disponível em `localhost:5432`.
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Para parar o banco de dados:
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```sh
+docker-compose down
+```
+
+Para remover o volume (apaga todos os dados):
+
+```sh
+docker-compose down -v
+```
+
+## Comandos Disponíveis
+
+### Desenvolvimento
+
+```sh
+# Rodar frontend em modo desenvolvimento
+pnpm run dev:frontend
+# ou
+pnpm exec nx serve frontend
+
+# Rodar backend em modo desenvolvimento
+pnpm run dev:backend
+# ou
+pnpm exec nx serve backend
+```
+
+### Build
+
+```sh
+# Build do frontend
+pnpm run build:frontend
+# ou
+pnpm exec nx build frontend
+
+# Build do backend
+pnpm run build:backend
+# ou
+pnpm exec nx build backend
+```
+
+### Testes e Linting
+
+```sh
+# Testes do frontend
+pnpm run test:frontend
+# ou
+pnpm exec nx test frontend
+
+# Linting
+pnpm run lint:frontend
+pnpm run lint:backend
+```
+
+### Banco de Dados
+
+```sh
+# Iniciar banco de dados
+pnpm run db:up
+
+# Parar banco de dados
+pnpm run db:down
+
+# Ver logs do banco de dados
+pnpm run db:logs
+
+# Resetar banco de dados (remove volume)
+pnpm run db:reset
+```
+
+## Banco de Dados
+
+### Desenvolvimento
+
+O projeto usa PostgreSQL em um container Docker para desenvolvimento. O volume é persistente e os dados são mantidos entre reinicializações do container.
+
+**Nota**: Em produção, você deve usar um banco de dados gerenciado mais estável. O Docker é apenas para desenvolvimento local.
+
+### Prisma ORM
+
+O projeto utiliza [Prisma ORM](https://www.prisma.io/) para gerenciar o banco de dados. O schema está definido em `prisma/schema.prisma`.
+
+#### Comandos do Prisma
+
+```sh
+# Gerar o Prisma Client (execute após instalar dependências ou alterar o schema)
+pnpm run prisma:generate
+
+# Criar uma nova migração
+pnpm run prisma:migrate
+
+# Aplicar migrações em produção
+pnpm run prisma:migrate:deploy
+
+# Abrir Prisma Studio (interface visual para o banco de dados)
+pnpm run prisma:studio
+
+# Validar o schema
+pnpm run prisma:validate
+
+# Formatar o schema
+pnpm run prisma:format
+```
+
+#### Primeira Configuração
+
+1. Inicie o banco de dados: `pnpm run db:up`
+2. Gere o Prisma Client: `pnpm run prisma:generate`
+3. Crie sua primeira migração: `pnpm run prisma:migrate`
+
+#### Estrutura do Schema
+
+O schema do Prisma está em `prisma/schema.prisma`. Adicione seus modelos conforme necessário:
+
+```prisma
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+```
+
+## API
+
+### Endpoints Disponíveis
+
+- `GET /health` - Health check da API e status da conexão com o banco de dados
+- `GET /api/health` - Health check básico
+
+### Exemplo de Resposta do Health Check
+
+```json
+{
+  "status": "ok",
+  "database": "connected"
+}
+```
+
+## Visualizar o Grafo de Dependências
+
+Para visualizar o grafo de dependências do workspace:
+
+```sh
+pnpm exec nx graph
+# ou
+pnpm dlx nx graph
+```
+
+## Tecnologias
+
+- **Frontend**: React 19, Vite, TypeScript
+- **Backend**: Node.js, Express, TypeScript
+- **Banco de Dados**: PostgreSQL 16
+- **Monorepo**: Nx
+- **Gerenciador de Pacotes**: pnpm
+
+## Estrutura de Pastas do Backend
+
+```
+apps/backend/src/
+├── config/          # Configurações (banco de dados, etc.)
+├── routes/          # Rotas da API
+├── middleware/      # Middlewares (error handling, etc.)
+├── services/        # Lógica de negócio
+├── models/          # Modelos de dados
+└── main.ts          # Ponto de entrada da aplicação
+```
+
+## Contribuindo
+
+1. Crie uma branch para sua feature
+2. Faça suas alterações
+3. Execute os testes e linting
+4. Abra um Pull Request
+
+## Licença
+
+MIT

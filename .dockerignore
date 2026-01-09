@@ -1,0 +1,12 @@
+node_modules
+dist
+tmp
+.nx
+.git
+.env
+.env.local
+*.log
+.DS_Store
+coverage
+.vscode
+.idea
